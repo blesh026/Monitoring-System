@@ -2,6 +2,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from ..database import get_db
+from datetime import timezone, timedelta
 from .. import model, oauth
 
 router = APIRouter(
@@ -81,11 +82,18 @@ def get_metrics_chart(
              .order_by(model.ServiceHistory.checked_at.desc())\
              .limit(100)\
              .all()
-             
+    # Create an IST timezone object
+    IST = timezone(timedelta(hours=5, minutes=30))         
     response_time_chart = []
     
     for log in logs:
-        time_string = log.checked_at.strftime("%H:%M")
+        utc_time = log.checked_at.replace(tzinfo=timezone.utc)
+        
+        # 2. Convert to Indian Standard Time (IST)
+        local_time = utc_time.astimezone(IST)
+        
+        # 3. 🎯 FORMAT AS "YYYY-MM-DDTHH:MM:SS"
+        time_string = local_time.strftime("%Y-%m-%dT%H:%M:%S")
         response_time_chart.append({
             "time": time_string,
             "response_time": log.response_time or 0

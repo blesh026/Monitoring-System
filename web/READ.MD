@@ -1,3 +1,5 @@
+# LAYER:-2
+
 ## APSchedular
 
 its is kind of advanced clock system that runs the function(that we have given) in a scheduled loop 
@@ -27,7 +29,7 @@ there are four core parts of it :-
                coalesce=False: Forces the system to run the function 12 times back-to-back.
 
 
-### HTTPX:
+## HTTPX:
 In simple terms, think of it as a web browser for your Python code. If your application needs to talk to the outside world—like fetching data from a weather API, sending a webhook to Discord, or scraping a webpage—you use HTTPX to make that connection.
                 
 * It Supports Both Sync and Async:-->HTTPX allows you to use await httpx.AsyncClient(), meaning your application can trigger 50 API requests at the same time without blocking your server
@@ -54,7 +56,7 @@ Some Important point form this conscept:
   * **httpx.HTTPError**: The grand parent of all HTTPX exceptions. Catching this catches everything.
 
                 try:
-                 response = await client.get("https://angolo.com")
+                 response = await client.get("https://govind.com")
 
                  response.raise_for_status()
 
@@ -117,3 +119,21 @@ While latency tells you how fast the system is responding, and uptime tells you 
   * Server Overload (High 5xx Status Errors): The client's server is dropping requests because it's running out of CPU or RAM, or their database connection pool is completely full.
   * Intermittent Network Instability (High Timeouts): There is packet loss or a routing issue between your monitoring server and their web host. The site isn't fully dead, but it's wildly unstable.
   * Bad Deployments (High 4xx Errors): If a developer accidentally pushes a broken update that removes an endpoint, your monitor will start logging a 100% error rate for that specific URL via 404 Not Found status codes.                     
+
+# LAYER:- 3
+
+## Metrics
+Metric is simply a standard, quantifiable measurement of a system’s behavior, performance, or health. It is a data point tracked over time that answers the question: "How exactly is my application performing right now compared to yesterday?"
+
+* **The Core Metrics 1 of Your Project**:--
+ * Uptime:--Tells you if a service is reliable over time
+ * failure rate:--Out of all our attempts, what percentage of the time did the service completely fail to do its job?
+ * avg response time 
+ * total check
+
+* **The Core Metrics  of Your Project**:-- this usually for the graph of Latency
+   * time :--2026-06-24T16:33:10
+   * response time
+
+
+
