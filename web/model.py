@@ -26,6 +26,9 @@ class Services(Base):
     last_response_time = Column(Float, nullable=True)
     history = relationship("ServiceHistory", back_populates="service", cascade="all, delete-orphan")
 
+    alert_rules = relationship("AlertRule", back_populates="service", cascade="all, delete-orphan")
+    alerts = relationship("Alert", back_populates="service", cascade="all, delete-orphan")
+
 
 class ServiceHistory(Base):
     __tablename__ = "service_history"
@@ -38,3 +41,30 @@ class ServiceHistory(Base):
     response_time = Column(Float, nullable=True)
 
     service = relationship("Services", back_populates="history")
+
+
+class AlertRule(Base):
+    __tablename__ = "alert_rules"
+    
+    id = Column(Integer, primary_key=True, index=True)
+    service_id = Column(Integer, ForeignKey("services.id", ondelete="CASCADE"), nullable=False)
+    max_latency = Column(Float, nullable=True)       # Max response time allowed in ms
+    max_failure = Column(Integer, default=3, nullable=False) # Number of consecutive failures allowed
+    enabled = Column(Boolean, default=True, nullable=False)
+
+    # Relationships
+    service = relationship("Services", back_populates="alert_rules")
+
+
+class Alert(Base):
+    __tablename__ = "alerts"
+    
+    id = Column(Integer, primary_key=True, index=True)
+    service_id = Column(Integer, ForeignKey("services.id", ondelete="CASCADE"), nullable=False)
+    alert_type = Column(String, nullable=False)      # e.g., "down" or "slow"
+    message = Column(String, nullable=False)
+    severity = Column(String, nullable=False)        # e.g., "WARNING" or "CRITICAL"
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+
+    # Relationships
+    service = relationship("Services", back_populates="alerts")

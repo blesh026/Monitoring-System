@@ -134,6 +134,16 @@ Metric is simply a standard, quantifiable measurement of a system’s behavior, 
 * **The Core Metrics  of Your Project**:-- this usually for the graph of Latency
    * time :--2026-06-24T16:33:10
    * response time
+* **The Time Trap** :--We explicitly told the database to save the time using datetime.utcnow(). This is actually a good thing. The database architecture is to always save everything in UTC so that if users from different countries use your app, the database doesn't get confused.
+
+## What the schemma tell or what the schemma,py files do for the project ?
+ 
+ * **Data Validation**:--When a user sends data to your API (like creating a new alert rule), you don't want them sending random text or missing crucial fields. schemas.py checks the data before it ever touches your code or database.
+ * **Data Hiding**:--You often don't want to show a user everything stored in your database row.
+   * For example, a user database model might store an ID, username, email, and a hashed password.
+   * By using a schema like UserResponse, you can tell FastAPI to only return the ID and username, completely shielding the password hash from being sent over the network.
+
+
 
 
 

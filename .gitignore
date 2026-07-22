@@ -1,2 +1,5 @@
+# Environment variables file
+.env
+READ.MD
 .gopu/
 __pycache__/

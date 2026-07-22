@@ -1,0 +1,11 @@
+.venv
+.gopu
+__pycache__
+*.pyc
+.git
+.gitignore
+.env
+*.md
+*.MD
+web/*.md
+web/*.MD

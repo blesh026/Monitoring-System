@@ -43,3 +43,33 @@ class Token(BaseModel):
 
 class TokenData(BaseModel):
     id: Optional[int] = None
+
+
+# --- ALERT RULE SCHEMAS ---
+class AlertRuleBase(BaseModel):
+    max_latency: Optional[float] = 1000.0  # Allowed latency in milliseconds
+    max_failure: int = 3                  # Consecutive failures allowed before alert
+    enabled: bool = True
+
+class AlertRuleCreate(AlertRuleBase):
+    pass
+
+class AlertRuleResponse(AlertRuleBase):
+    id: int
+    service_id: int
+
+    class Config:
+        from_attributes = True
+
+
+# --- TRIGGERED ALERT SCHEMAS ---
+class AlertResponse(BaseModel):
+    id: int
+    service_id: int
+    alert_type: str    # "down", "slow", or "resolved"
+    message: str
+    severity: str      # "CRITICAL", "WARNING", or "INFO"
+    created_at: datetime
+
+    class Config:
+        from_attributes = True

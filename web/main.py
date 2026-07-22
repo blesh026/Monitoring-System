@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 
-from . import model,schemma
+from . import model
 from .database import engine, get_db
 from .router import user,authentication,services,health,metrics
 from web.monitor import start_monitoring_clock, scheduler
