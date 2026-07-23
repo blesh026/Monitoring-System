@@ -1,0 +1,592 @@
+# PulseWatch - AI-Ready API Monitoring Platform
+
+> **PulseWatch** is a production-inspired API Monitoring Platform built using **FastAPI**, **PostgreSQL**, **SQLAlchemy**, **Docker**, and **Grafana**. It continuously monitors APIs, collects health metrics, evaluates alert rules, and provides real-time observability through dashboards. The platform is also designed to support future AI-powered incident analysis.
+
+---
+
+# Table of Contents
+
+- Overview
+- Motivation
+- Features
+- Technology Stack
+- Architecture
+- Project Workflow
+- Project Structure
+- Key Components
+- Database Design
+- API Endpoints
+- Installation
+- Running the Project
+- Docker Support
+- Grafana Dashboard
+- Future AI Roadmap
+- Future Improvements
+- Documentation
+- Author
+
+---
+
+# Overview
+
+Modern software systems consist of multiple APIs communicating with each other. If one API becomes slow or unavailable, it can impact the entire application.
+
+PulseWatch continuously monitors registered APIs and provides:
+
+- Automatic health checks
+- Response time tracking
+- Uptime monitoring
+- Failure rate calculation
+- Configurable alert rules
+- Alert history
+- Interactive Grafana dashboards
+
+Unlike a simple CRUD application, this project focuses on **backend system design** and **production-inspired monitoring architecture**.
+
+---
+
+# Motivation
+
+The objective of this project was to understand how monitoring platforms such as:
+
+- Datadog
+- Better Stack
+- UptimeRobot
+- New Relic
+
+work internally.
+
+Instead of consuming these services, this project recreates many of the backend concepts involved in building one.
+
+The project emphasizes:
+
+- Background scheduling
+- Metrics engineering
+- Alert generation
+- Database design
+- REST API architecture
+- Authentication
+- Production-ready backend organization
+
+---
+
+# Features
+
+##  Authentication
+
+- JWT Authentication
+- Secure Password Hashing
+- User Registration
+- User Login
+- Protected Routes
+
+---
+
+## Service Management
+
+Users can:
+
+- Register services
+- Update services
+- Delete services
+- View monitored services
+
+Each service belongs to exactly one authenticated user.
+
+---
+
+## Health Monitoring
+
+A background scheduler continuously monitors every registered service.
+
+Each health check records:
+
+- HTTP Status
+- Response Time
+- Timestamp
+- Service Availability
+
+Health history is stored inside PostgreSQL.
+
+---
+
+## Metrics Engine
+
+Automatically computes:
+
+- Average Response Time
+- Uptime Percentage
+- Failure Rate
+- Total Health Checks
+- Response Time History
+
+---
+
+## Alert Engine
+
+Each service can define monitoring rules.
+
+Current alert types:
+
+- High Latency
+- High Failure Rate
+- Service Down
+
+Triggered alerts are stored for future analysis.
+
+---
+
+##  Dashboard
+
+Grafana visualizes:
+
+- Healthy Services
+- Down Services
+- Response Time Trends
+- Uptime
+- Failure Rate
+- Alert History
+
+---
+
+#  Technology Stack
+
+## Backend
+
+- FastAPI
+- SQLAlchemy
+- PostgreSQL
+- Alembic
+- HTTPX
+- APScheduler
+
+## Authentication
+
+- JWT
+- OAuth2
+- Passlib (bcrypt)
+
+## Visualization
+
+- Grafana
+
+## Containerization
+
+- Docker
+- Docker Compose
+
+## Planned AI Integration
+
+- Google Gemini API
+
+---
+
+#  High-Level Architecture
+
+```
+                        +--------------------+
+                        |       User         |
+                        +---------+----------+
+                                  |
+                                  |
+                          FastAPI REST API
+                                  |
+        -------------------------------------------------
+        |                  |                  |
+        |                  |                  |
+ Authentication      Monitoring        Alert Engine
+        |                  |                  |
+        |                  |                  |
+ PostgreSQL <----- Health Scheduler ---- Alert Scheduler
+        |
+        |
+     Grafana Dashboard
+
+```
+
+---
+
+#  System Workflow
+
+```
+User Registers
+
+↓
+
+User Adds Services
+
+↓
+
+Health Scheduler Starts
+
+↓
+
+Health Checks Executed
+
+↓
+
+Results Stored in PostgreSQL
+
+↓
+
+Metrics Calculated
+
+↓
+
+Alert Scheduler Evaluates Rules
+
+↓
+
+Alerts Generated
+
+↓
+
+Grafana Displays Metrics
+
+↓
+
+(Future)
+
+↓
+
+Gemini AI Generates Incident Report
+
+↓
+
+Email Sent to User
+```
+
+---
+
+#  Project Structure
+
+```
+PulseWatch/
+
+│
+├── app/
+│   ├── routers/
+│   ├── services/
+│   ├── database.py
+│   ├── models.py
+│   ├── schemas.py
+│   ├── oauth.py
+│   ├── config.py
+│   └── utils.py
+│
+├── alembic/
+│
+├── docs/
+│   ├── README.md
+│   ├── ARCHITECTURE.md
+│   ├── DATABASE.md
+│   ├── API_REFERENCE.md
+│   ├── SETUP.md
+│   ├── DEPLOYMENT.md
+│   ├── GRAFANA.md
+│   ├── AI_ROADMAP.md
+│   └── DOCKER.md
+│
+├── Dockerfile
+├── docker-compose.yml
+├── requirements.txt
+└── main.py
+```
+
+---
+
+#  Core Components
+
+## Authentication Module
+
+Responsible for:
+
+- User registration
+- Login
+- JWT token generation
+- Protected endpoints
+
+---
+
+## Monitoring Engine
+
+Uses APScheduler to periodically:
+
+- Ping services
+- Measure latency
+- Store results
+
+---
+
+## Metrics Engine
+
+Processes stored health data and computes:
+
+- Uptime
+- Failure Rate
+- Average Latency
+
+---
+
+## Alert Engine
+
+Separately scheduled component that:
+
+- Reads metrics
+- Compares against alert rules
+- Generates alerts
+
+---
+
+## Visualization Layer
+
+Grafana directly queries PostgreSQL to display:
+
+- Response Time
+- Uptime
+- Failure Rate
+- Alerts
+
+---
+
+#  Database Tables
+
+Current tables:
+
+- users
+- services
+- health_checks
+- alert_rules
+- alerts
+
+Detailed explanation:
+
+ `docs/DATABASE.md`
+
+---
+
+#  REST API
+
+Authentication
+
+```
+POST /login
+POST /register
+```
+
+Services
+
+```
+POST /services
+GET /services
+PUT /services/{id}
+DELETE /services/{id}
+```
+
+Metrics
+
+```
+GET /metrics/{service_id}
+GET /metrics/{service_id}/chart
+```
+
+Alerts
+
+```
+POST /alerts/rules/{service_id}
+GET /alerts/rules
+PATCH /alerts/rules/{id}/toggle
+GET /alerts/history
+```
+
+Complete documentation:
+
+ `docs/API_REFERENCE.md`
+
+---
+
+#  Installation
+
+Clone repository
+
+```bash
+git clone <repository-url>
+```
+
+Create virtual environment
+
+```bash
+python -m venv venv
+```
+
+Activate virtual environment
+
+Windows
+
+```bash
+venv\Scripts\activate
+```
+
+Linux
+
+```bash
+source venv/bin/activate
+```
+
+Install dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+Run migrations
+
+```bash
+alembic upgrade head
+```
+
+Run server
+
+```bash
+uvicorn app.main:app --reload
+```
+
+Swagger UI
+
+```
+http://localhost:8000/docs
+```
+
+---
+
+#  Docker
+
+This project supports Docker deployment.
+
+Containers:
+
+- FastAPI
+- PostgreSQL
+- Grafana
+
+Run:
+
+```bash
+docker compose up --build
+```
+
+More information:
+
+ `docs/DOCKER.md`
+
+---
+
+#  Grafana Dashboard
+
+Dashboard includes:
+
+- Total Services
+- Healthy Services
+- Down Services
+- Uptime Gauge
+- Average Response Time
+- Response Time Trends
+- Failure Rate
+- Alert History
+
+Setup guide:
+
+ `docs/GRAFANA.md`
+
+---
+
+#  Future AI Integration
+
+Planned workflow
+
+```
+Alert
+
+↓
+
+Gemini AI
+
+↓
+
+Professional Incident Analysis
+
+↓
+
+Investigation Steps
+
+↓
+
+Email Notification
+```
+
+Instead of sending simple alerts like:
+
+```
+Latency exceeded threshold.
+```
+
+The AI will generate:
+
+- What happened
+- Possible causes
+- Business impact
+- Investigation checklist
+- Suggested engineering resources
+
+Roadmap:
+
+ `docs/AI_ROADMAP.md`
+
+---
+
+#  Future Improvements
+
+- Email Notifications
+- Telegram Alerts
+- Slack Integration
+- AI Incident Reports
+- Root Cause Analysis
+- Predictive Alerts
+- Redis Caching
+- Kubernetes Deployment
+- Prometheus Integration
+- Multi-node Monitoring
+
+---
+
+#  Documentation
+
+Complete project documentation is available inside the **docs/** directory.
+
+| Document | Description |
+|----------|-------------|
+| README.md | Project Overview |
+| ARCHITECTURE.md | Backend Architecture |
+| DATABASE.md | Database Design |
+| API_REFERENCE.md | REST API Documentation |
+| SETUP.md | Local Setup Guide |
+| DOCKER.md | Docker Setup |
+| GRAFANA.md | Dashboard Guide |
+| AI_ROADMAP.md | Future AI Features |
+| DEPLOYMENT.md | Production Deployment |
+
+---
+
+#  Author
+
+**Govind Singh Rathore**
+
+Information Technology Student
+
+Backend Developer | FastAPI | PostgreSQL | Docker | Grafana
+
+---
+
+##  Project Goal
+
+The goal of this project is to demonstrate production-inspired backend engineering concepts including authentication, background scheduling, metrics computation, alert systems, dashboard visualization, and future AI-assisted incident analysis.
